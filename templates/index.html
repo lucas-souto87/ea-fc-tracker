@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>EA FC 26 - Tracker Div 1</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #f8fafc; max-width: 850px; margin: 40px auto; padding: 0 20px; }
+        h1 { color: #38bdf8; margin-bottom: 5px; }
+        h2 { font-size: 18px; color: #e2e8f0; margin-top: 30px; margin-bottom: 12px; }
+        .subtitle { color: #94a3b8; margin-bottom: 25px; }
+        .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 30px; }
+        .card { background: #1e293b; padding: 20px; border-radius: 10px; border: 1px solid #334155; text-align: center; }
+        .card span { display: block; font-size: 28px; font-weight: bold; margin-top: 8px; color: #22c55e; }
+        .card.target span { color: #facc15; }
+        form.add-form { background: #1e293b; padding: 20px; border-radius: 10px; display: flex; gap: 12px; align-items: end; margin-bottom: 25px; border: 1px solid #334155; }
+        label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 5px; }
+        input, select, button { padding: 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: white; }
+        button.btn-add { background: #22c55e; color: #052e16; font-weight: bold; cursor: pointer; border: none; padding: 10px 20px; }
+        button.btn-add:hover { background: #16a34a; }
+        button.btn-del { background: #7f1d1d; color: #fecaca; border: none; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+        button.btn-del:hover { background: #991b1b; }
+        .formations { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 25px; }
+        .f-pill { background: #1e293b; border: 1px solid #334155; padding: 10px 15px; border-radius: 8px; font-size: 14px; }
+        .f-pill strong { color: #38bdf8; }
+        table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 10px; overflow: hidden; border: 1px solid #334155; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #334155; }
+        .badge { padding: 4px 10px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+        .V { background: #166534; color: #86efac; }
+        .E { background: #854d0e; color: #fef08a; }
+        .D { background: #991b1b; color: #fca5a5; }
+    </style>
+</head>
+<body>
+    <h1>⚽ EA FC 26 — Painel Divisão 1</h1>
+    <p class="subtitle">Monitoramento de Temporadas Online & Meta de Win Rate</p>
+
+    <div class="cards">
+        <div class="card">Vitórias<span>{{ wins }}</span></div>
+        <div class="card">Aproveitamento<span>{{ win_rate }}%</span></div>
+        <div class="card">Total de Jogos<span>{{ total }}</span></div>
+        <div class="card target">Faltam p/ 70%<span>+{{ needed }} V</span></div>
+    </div>
+
+    <form class="add-form" method="POST">
+        <div>
+            <label>Gols Pró</label>
+            <input type="number" name="goals_for" min="0" value="2" required>
+        </div>
+        <div>
+            <label>Gols Contra</label>
+            <input type="number" name="goals_against" min="0" value="1" required>
+        </div>
+        <div>
+            <label>Formação Tática</label>
+            <select name="formation">
+                <option value="4-2-3-1">4-2-3-1</option>
+                <option value="4-3-3 (4)">4-3-3 (4)</option>
+                <option value="4-4-2">4-4-2</option>
+                <option value="4-1-2-1-2 (2)">4-1-2-1-2 (2)</option>
+                <option value="3-5-2">3-5-2</option>
+            </select>
+        </div>
+        <button class="btn-add" type="submit">Registrar Partida</button>
+    </form>
+
+    {% if formations %}
+    <h2>📊 Rendimento por Formação (Novas Partidas)</h2>
+    <div class="formations">
+        {% for f in formations %}
+        <div class="f-pill">
+            <strong>{{ f.name }}</strong>: {{ f.rate }}% ({{ f.wins }}V / {{ f.games }}J)
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <h2>🕒 Últimas Partidas Registradas</h2>
+    <table>
+        <thead>
+            <tr><th>Resultado</th><th>Placar</th><th>Formação</th><th>Data/Hora</th><th>Ação</th></tr>
+        </thead>
+        <tbody>
+            {% for m in matches %}
+            <tr>
+                <td><span class="badge {{ m.result }}">{{ m.result }}</span></td>
+                <td>{{ m.goals_for }} x {{ m.goals_against }}</td>
+                <td>{{ m.formation }}</td>
+                <td>{{ m.created_at }}</td>
+                <td>
+                    <form method="POST" action="/delete/{{ m.id }}" style="margin:0;">
+                        <button class="btn-del" type="submit">Excluir</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" style="text-align:center; color:#64748b;">Nenhuma partida nova registrada ainda.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
